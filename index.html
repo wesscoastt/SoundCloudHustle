@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Build a rap career from a 3D bedroom studio. Write, record, release, promote and upgrade your setup.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171d23'/%3E%3Cpath d='M8 14v5m5-11v16m6-13v10m5-6v3' stroke='%23f29a57' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#171d23">
+  <title>SoundCloud Hustle — Bedroom Sessions</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">▥</span><div><h1>SoundCloud <strong>Hustle</strong></h1><p>BEDROOM SESSIONS <span class="version">/ CHAPTER 01</span></p></div></div>
+      <button class="icon-button" id="help" aria-label="Help and settings">☰</button>
+    </header>
+    <div class="stats" aria-label="Career stats">
+      <div class="stat"><span>CASH</span><strong id="cash">$600</strong></div>
+      <div class="stat energy-stat"><span>ENERGY</span><strong><span id="energy">100</span><small>/100</small></strong><i><b id="energy-bar"></b></i></div>
+      <div class="stat"><span>FOLLOWERS</span><strong id="followers">0</strong></div>
+      <div class="stat"><span>STREAMS</span><strong id="streams">0</strong></div>
+    </div>
+    <main id="stage" aria-label="Interactive 3D bedroom studio">
+      <canvas id="game" tabindex="0" aria-label="3D studio. Use WASD or arrow keys to walk, E to interact. On touch, use the joystick or tap the floor."></canvas>
+      <div class="room-title"><span class="live-dot"></span><span id="location-name">YOUR STUDIO</span><b id="day">DAY 01</b></div>
+      <aside id="tutorial" hidden aria-live="polite"><b id="tutorial-title"></b><p id="tutorial-text"></p><button id="tutorial-skip">Skip tutorial</button></aside>
+      <div id="celebration" hidden role="status"></div>
+      <div class="scene-note">Small room.<br><em>Big possibility.</em></div>
+      <div id="loading"><span class="loader"></span><strong>Opening the studio</strong><p>Setting the mood. Finding your sound.</p></div>
+      <div id="world-label" hidden></div>
+      <div id="destination" hidden></div>
+      <div class="room-controls">
+        <div id="joystick" aria-label="Drag to move your character"><div id="stick"></div><span>MOVE</span></div>
+        <button id="interact" disabled><span class="action-key" id="action-key">E</span><span id="interaction-text">GET CLOSER</span></button>
+      </div>
+      <p class="keyboard-hint"><kbd>WASD</kbd> move <span>·</span> <kbd>E</kbd> interact <span>·</span> click floor to walk</p>
+      <p class="touch-hint">Drag the stick to move · Tap furniture to use it</p>
+    </main>
+    <footer>
+      <section class="objective"><div class="objective-icon" aria-hidden="true">↗</div><div><span id="chapter">YOUR FIRST RELEASE</span><h2 id="objective">Put a verse on paper</h2><p id="hint">Find the notebook on your desk.</p></div><span id="progress-count">1 / 4</span></section>
+      <div class="footer-bottom"><span id="save-status"><i></i> AUTO-SAVED ON THIS DEVICE</span><button id="music">YOUR MUSIC <span>↗</span></button></div>
+    </footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><button id="close-modal" class="close-modal" aria-label="Close dialog">×</button><div id="dialog-body"></div></section></div>
+  <script type="module">
+    import('./game.js').catch(error => {
+      console.error(error);
+      const loading = document.getElementById('loading');
+      loading.innerHTML = '<strong>Your studio could not load</strong><p>Check your connection and reload to open the room. Your saved career will still be here.</p><button id="reload-studio">Reload studio</button>';
+      document.getElementById('reload-studio').onclick = () => location.reload();
+    });
+  </script>
+</body>
+</html>
