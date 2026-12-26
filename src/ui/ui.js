@@ -57,7 +57,7 @@ export function keepFocus() {
 }
 // Moves the highlight toward a direction, so a controller or the arrow keys can work any screen. Long text scrolls on the way.
 export function nudge(dx, dy) {
-  const r = root(), a = document.activeElement; if (!r) return; if (!a || !r.contains(a) || a === r) return spot || io.mode === 'pad' ? keepFocus() : stops()[0]?.focus();
+  const r = root(), a = document.activeElement; if (!r) return; if (!a || !r.contains(a) || a === r) return keepFocus();
   if (a.type === 'range' && dx) { const v = +a.value; dx > 0 ? a.stepUp() : a.stepDown(); if (+a.value !== v) { a.dispatchEvent(new Event('input', { bubbles: true })); clearTimeout(nudge.t); nudge.t = setTimeout(() => a.dispatchEvent(new Event('change', { bubbles: true })), 260); } return; }
   const q = box(a), sc = $('.scroll', r), gap = (a0, a1, b0, b1) => Math.max(0, b0 - a1, a0 - b1); let best = null, bd = 1e9;
   for (const e of stops()) { if (e === a) continue; const b = box(e), cx = b.x + b.width / 2 - q.x - q.width / 2, cy = b.y + b.height / 2 - q.y - q.height / 2, f = cx * dx + cy * dy; if (f < 5 || (dy ? b.y < q.bottom - q.height * .45 && b.bottom > q.y + q.height * .45 : b.x < q.right - q.width * .45 && b.right > q.x + q.width * .45)) continue; const go = dx ? gap(q.x, q.right, b.x, b.right) : gap(q.y, q.bottom, b.y, b.bottom), side = dx ? gap(q.y, q.bottom, b.y, b.bottom) : gap(q.x, q.right, b.x, b.right), d = go + side * (dx ? 5 : 2.2) + Math.abs(dx ? cy : cx) * .12 + (e.classList.contains('ib') ? 900 : 0); if (dx && side > 24) continue; if (d < bd) { bd = d; best = e; } }
