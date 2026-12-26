@@ -1,0 +1,1 @@
+{"name":"soundcloud-hustle","private":true,"version":"4.0.0","type":"module","scripts":{"build":"node build.mjs .","test":"node --test tests/*.mjs"},"devDependencies":{"@fontsource-variable/bricolage-grotesque":"^6.0.0","@fontsource/doto":"^6.0.0","@fontsource/gochi-hand":"^6.0.0","esbuild":"^0.28.2","three":"^0.128.0"}}

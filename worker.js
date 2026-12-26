@@ -1,0 +1,1 @@
+self.window=self,importScripts("three.min.js","kynd.js"),onmessage=t=>{const e=t.data;try{const s=self.KYND.withKit(()=>self.KYND.bakeBody(e.look,e.stage,e.full));postMessage({id:e.id,data:s.data},s.transfer)}catch(s){postMessage({id:e.id,err:String(s&&s.message||s)})}};
