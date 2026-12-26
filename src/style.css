@@ -70,3 +70,4 @@ kbd:empty{display:none!important}.pad,.pad *{cursor:none!important}.pad kbd{disp
 @media(max-width:760px){.credits{background:rgba(9,13,16,.78)}}
 .busy #toast{top:calc(12px + var(--sat))}
 .scroll:has(.stay){scroll-padding-bottom:92px}
+.phoneb{flex:none}

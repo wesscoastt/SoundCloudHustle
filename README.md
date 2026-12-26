@@ -10,7 +10,8 @@ Play it at https://wesscoastt.win/SoundCloudHustle/
 - **A notebook.** Eight subjects, couplets to finish, or write every line yourself. Rhyme and rhythm are scored.
 - **The mic.** Ride the beat word by word, or record your own voice and hear it mixed into the song. Songs can be saved as WAV files.
 - **Shows and battles.** Four venues with a live crowd, and four rivals on the corner.
-- **A career.** Rent, sleep, hype, radio, tapes, a record deal to sign or turn down, gear, a loft, and an ending.
+- **A career.** Rent, sleep, hype, radio, tapes, a record deal to sign or turn down, gear, a loft, and an arena.
+- **A second half, and an ending.** Five cities that each want their own kind of set, an awards season for your best tape, one last night where it started, and credits that remember what you did. After that: a different open mic every week, ten long goals, and New Game+.
 
 Progress is saved in the browser on this device, voice recordings included. Nothing is uploaded. Saves from the older version of the game carry over.
 
@@ -20,7 +21,9 @@ Progress is saved in the browser on this device, voice recordings included. Noth
 |---|---|---|---|---|
 | Keyboard | WASD or arrows | E | P | J K L |
 | Touch | Drag on the left, or tap where to go | Red button, or tap the thing | Phone button | Tap left, middle, right |
-| Controller | Left stick | A | Y | X A B |
+| Controller | Left stick | A | Y | X A B, or the d-pad |
+
+Every screen works with a controller alone: A chooses, B goes back a step, and the strip along the bottom of each panel shows the rest. Menu holds a show, and so does a controller that drops out. The prompts follow whatever you touched last. On a keyboard, Escape holds a show.
 
 ## Working on it
 
