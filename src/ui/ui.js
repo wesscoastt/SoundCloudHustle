@@ -5,17 +5,68 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : Math.floor(n).toLocaleString('en-US')), cash = (n) => (n < 0 ? '-$' : '$') + (Math.abs(n) >= 1e6 ? (Math.abs(n) / 1e6).toFixed(1) + 'M' : Math.round(Math.abs(n)).toLocaleString('en-US'));
 const I = { play: '<path d="M7 4v16l13-8z"/>', stop: '<path d="M6 6h12v12H6z"/>', phone: '<path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v12h10V5zm4 14h2v1h-2z" fill-rule="evenodd"/>', close: '<path d="M5.5 4 12 10.5 18.5 4 20 5.5 13.500 12 20 18.500 18.500 20 12 13.500 5.500 20 4 18.500 10.500 12 4 5.500z"/>', dice: '<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.500A1.500 1.500 0 1 0 8 9.500 1.500 1.500 0 0 0 8 6.500zm8 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm-4 4a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm-4 4a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm8 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z" fill-rule="evenodd"/>', bolt: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>', fans: '<path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8.500 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-4 3-7 7-7s7 3 7 7zm16 0c0-2.500-.8-4.600-2-6 .5-.2 1-.2 1.500-.2 3.500 0 6 2.500 6 6.200z"/>', gear: '<path d="M10 2h4l.6 2.700 1.800 1 2.600-.9 2 3.400-2 1.800v2l2 1.800-2 3.400-2.600-.9-1.800 1L14 22h-4l-.6-2.700-1.800-1-2.600.9-2-3.400 2-1.800v-2L3 8.200l2-3.400 2.600.9 1.800-1zm2 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z" fill-rule="evenodd"/>', back: '<path d="M14 4 6 12l8 8 1.500-1.500L9 12l6.500-6.500z"/>', down: '<path d="M11 3h2v10l4-4 1.500 1.500L12 17l-6.500-6.500L7 9l4 4zM4 19h16v2H4z"/>', mic: '<path d="M12 2a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.900V22h-2v-4.100A7 7 0 0 1 5 11z"/>' };
 export const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-export const ui = document.getElementById('ui'); let panel = null, back = null, onClose = null;
-export const isOpen = () => !!panel;
+/* ---- what is in the player's hands: 'key', 'touch' or 'pad' ---- */
+export const io = { mode: 'key', brand: 'xbox' };
+const SHAPE = { a: '<path d="M8 8l8 8M16 8l-8 8"/>', b: '<circle cx="12" cy="12" r="4.600"/>', x: '<path d="M7.800 7.800h8.400v8.400H7.800z"/>', y: '<path d="M12 6.800l5.200 8.800H6.800z"/>' };
+// Plain drawings of the buttons: a letter or a shape on a disc, a name on a bar.
+export function glyph(k) {
+  const ps = io.brand === 'ps', disc = (d) => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="11"/>${d}</svg>`, bar = (t) => `<svg class="gl w" viewBox="0 0 34 24" aria-hidden="true"><rect class="f" x="1" y="3" width="32" height="18" rx="6"/><text x="17" y="16.800">${t}</text></svg>`;
+  if (SHAPE[k]) return disc(ps ? `<g class="s">${SHAPE[k]}</g>` : `<text x="12" y="16.900">${k.toUpperCase()}</text>`);
+  if (k === 'menu') return disc('<path class="s" d="M7.500 8.500h9M7.500 12h9M7.500 15.500h9"/>'); if (k === 'stick') return disc('<circle class="s" cx="12" cy="12" r="5"/>'); return bar(({ lb: ps ? 'L1' : 'LB', rb: ps ? 'R1' : 'RB', lt: ps ? 'L2' : 'LT', rt: ps ? 'R2' : 'RT' })[k] || k);
+}
+const face = (p, k) => (io.mode === 'pad' ? glyph(p) : io.mode === 'key' ? k : '');
+// A prompt that always shows the button for whatever the player touched last.
+export const kb = (p, k = '') => `<kbd data-p="${p}" data-k="${k}">${face(p, k)}</kbd>`;
+export const paint = () => $$('[data-p]').forEach((e) => (e.innerHTML = face(e.dataset.p, e.dataset.k)));
+/* ---- panels ---- */
+export const ui = document.getElementById('ui'); let panel = null, back = null, onClose = null, over = null, spot = null; export const view = { title: '', kind: '', at: 0, hold: 160, first: '', keys: {}, n: 0 };
+export const isOpen = () => !!panel, root = () => over || panel || document.getElementById('title');
+export const overlay = (e) => { over = e; view.at = performance.now(); spot = null; };
+// The strip along the bottom of a panel that says what the buttons do. Only shows while a controller is in use.
+function legend(kind, back, keys) { const L = [['Choose', 'a']]; if (back) L.push(['Back', 'b']); for (const [k, [n]] of Object.entries(keys)) { const e = L.find((x) => x[0] === n); e ? e.push(k) : n && L.push([n, k]); } return `<div class="legs">${L.map(([n, ...k]) => `<span>${k.map((x) => kb(x)).join('')}${n}</span>`).join('')}</div>`; }
 // kind picks the object it looks like: sampler, paper, phone, card, booth, bare
-export function open(kind, title, html, { close = true, onBack = null, closed = null, wide = false } = {}) { const same = panel && panel.dataset.kind === kind; const keep = same ? $('.scroll', panel)?.scrollTop : 0; if (panel && !same) shut(true); if (!same) { panel = document.createElement('section'); panel.className = 'panel ' + kind + (wide ? ' wide' : ''); panel.dataset.kind = kind; panel.setAttribute('role', 'dialog'); ui.append(panel); document.body.classList.add('busy'); } panel.setAttribute('aria-label', title || 'Panel'); back = onBack; onClose = closed; panel.innerHTML = `${title != null || close ? `<header>${onBack ? `<button class="ib" data-back aria-label="Back">${icon('back')}</button>` : ''}<h2>${title || ''}</h2>${close ? `<button class="ib" data-close aria-label="Close">${icon('close')}</button>` : ''}</header>` : ''}<div class="scroll">${html}</div>`; if (same) $('.scroll', panel).scrollTop = keep; const c = $('[data-close]', panel); if (c) c.onclick = () => { sfx.tap(); shut(); }; const bk = $('[data-back]', panel); if (bk) bk.onclick = () => { sfx.tap(); onBack(); }; return panel; }
+// keys: what the other controller buttons do here, { x: ['Play', selector or function] }. first: where the highlight starts. hold: how long A is ignored, so a mashed button never answers a new screen.
+export function open(kind, title, html, { close = true, onBack = null, closed = null, wide = false, keys = {}, first = '', hold = 160, fresh = false } = {}) {
+  const same = panel && panel.dataset.kind === kind, keep = same ? $('.scroll', panel)?.scrollTop : 0; if (panel && !same) shut(true);
+  if (!same) { panel = document.createElement('section'); panel.className = 'panel ' + kind + (wide ? ' wide' : ''); panel.dataset.kind = kind; panel.setAttribute('role', 'dialog'); ui.append(panel); document.body.classList.add('busy'); }
+  if (!same || fresh || view.title !== title) { view.at = Math.max(view.at, performance.now() + hold - 160); view.n++; if (!(spot && spot.tab && same)) spot = null; } Object.assign(view, { title, kind, first, keys });
+  panel.setAttribute('aria-label', title || 'Panel'); back = onBack; onClose = closed; const bare = ['bare', 'talk', 'credits'].includes(kind);
+  panel.innerHTML = `${title != null || close ? `<header>${onBack ? `<button class="ib" data-back aria-label="Back">${icon('back')}</button>` : ''}<h2>${title || ''}</h2>${close ? `<button class="ib" data-close aria-label="Close">${icon('close')}</button>` : ''}</header>` : ''}<div class="scroll">${html}</div>${bare ? '' : legend(kind, close || onBack, keys)}`;
+  if (same) { $('.scroll', panel).scrollTop = keep; panel.onclick = null; panel.removeAttribute('tabindex'); } const c = $('[data-close]', panel); if (c) c.onclick = () => { sfx.tap(); shut(); }; const bk = $('[data-back]', panel); if (bk) bk.onclick = () => { sfx.tap(); onBack(); }; return panel;
+}
 export function shut(quiet) { if (!panel) return; const p = panel, f = onClose; panel = null; onClose = back = null; p.remove(); document.body.classList.remove('busy'); if (f) f(quiet); }
-export function escape() { if (!panel) return false; if (back) back(); else if ($('[data-close]', panel)) shut(); else return true; sfx.tap(); return true; }
+// One step back. A screen with a single way on takes that way.
+export function escape() { if (!panel) return false; if (back) back(); else if ($('[data-close]', panel)) shut(); else { const b = $$('.btn:not(:disabled)', panel); if (b.length === 1) b[0].click(); return true; } sfx.tap(); return true; }
 export const on = (sel, fn, ev = 'click') => $$(sel, panel || ui).forEach((e) => e.addEventListener(ev, (x) => { unlock(); if (ev === 'click' && !e.dataset.quiet) sfx.tap(); fn(e, x); }));
 let tt; export function toast(html, ms = 3000) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); }
 export function meter(label, v, note = '') { return `<div class="meter"><span>${label}</span><b>${Math.round(v)}</b><i><u style="width:${Math.max(2, Math.min(100, v))}%"></u></i>${note ? `<small>${note}</small>` : ''}</div>`; }
-// Moves focus toward a direction, so a controller or the arrow keys can work any screen.
-export function nudge(dx, dy) { const root = panel || ui, L = $$('button:not(:disabled),input,select,[tabindex="0"]', root).filter((e) => e.getClientRects().length); if (!L.length) return; const a = document.activeElement, i = L.indexOf(a); if (i < 0) return L[0].focus(); const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; let best = null, bd = 1e9; for (const e of L) { if (e === a) continue; const q = e.getBoundingClientRect(), ex = q.x + q.width / 2 - x, ey = q.y + q.height / 2 - y, f = ex * dx + ey * dy, s = Math.abs(ex * dy) + Math.abs(ey * dx); if (f < 4) continue; const d = f + s * 2.4; if (d < bd) { bd = d; best = e; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); } }
+/* ---- the highlight ---- */
+const words = (e) => e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && e.type !== 'range');
+const stops = () => { const r = root(); return r ? $$('button:not(:disabled),input,select,textarea,[tabindex="0"]', r).filter((e) => !(io.mode === 'pad' && words(e)) && e.getClientRects().length) : []; };
+const sig = (e) => Object.entries(e.dataset).filter(([k]) => k !== 'quiet').map((x) => x.join()).sort().join('|') + e.id, box = (e) => e.getBoundingClientRect();
+const land = (e) => { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, mark = (e) => { const q = box(e); spot = { sig: sig(e), x: q.x + q.width / 2, y: q.y + q.height / 2, tab: 'tab' in e.dataset }; };
+document.addEventListener('focusin', (e) => { const r = root(); if (r && r !== e.target && r.contains(e.target)) mark(e.target); });
+// For the moment after a show or a take, when hands are still drumming.
+export const settle = (ms) => { view.at = Math.max(view.at, performance.now() + ms - 160); };
+// Screens redraw themselves all the time. This puts the highlight back on the same thing, or the nearest thing, every time.
+export function keepFocus() {
+  const r = root(); if (!r) return; const a = document.activeElement; if (a && a !== document.body && a !== r && r.contains(a) && !a.disabled && !(io.mode === 'pad' && words(a))) return; const L = stops(); if (!L.length) return; let e = null;
+  if (spot) { e = L.find((x) => sig(x) === spot.sig); if (!e) { let bd = 1e9; for (const x of L) { const q = box(x), d = Math.hypot(q.x + q.width / 2 - spot.x, (q.y + q.height / 2 - spot.y) * 1.5) + (x.classList.contains('ib') ? 400 : 0); if (d < bd) { bd = d; e = x; } } } }
+  else { e = (view.first && !over && L.find((x) => x.matches(view.first))) || L.find((x) => x.matches('.btn:not(.alt)') && !x.closest('.item')) || L.find((x) => !x.classList.contains('ib') && !('tab' in x.dataset)) || L.find((x) => x.getAttribute('aria-pressed') === 'true') || L[0]; }
+  land(e);
+}
+// Moves the highlight toward a direction, so a controller or the arrow keys can work any screen. Long text scrolls on the way.
+export function nudge(dx, dy) {
+  const r = root(), a = document.activeElement; if (!r) return; if (!a || !r.contains(a) || a === r) return spot || io.mode === 'pad' ? keepFocus() : stops()[0]?.focus();
+  if (a.type === 'range' && dx) { const v = +a.value; dx > 0 ? a.stepUp() : a.stepDown(); if (+a.value !== v) { a.dispatchEvent(new Event('input', { bubbles: true })); clearTimeout(nudge.t); nudge.t = setTimeout(() => a.dispatchEvent(new Event('change', { bubbles: true })), 260); } return; }
+  const q = box(a), sc = $('.scroll', r), gap = (a0, a1, b0, b1) => Math.max(0, b0 - a1, a0 - b1); let best = null, bd = 1e9;
+  for (const e of stops()) { if (e === a) continue; const b = box(e), cx = b.x + b.width / 2 - q.x - q.width / 2, cy = b.y + b.height / 2 - q.y - q.height / 2, f = cx * dx + cy * dy; if (f < 5 || (dy ? b.y < q.bottom - q.height * .45 && b.bottom > q.y + q.height * .45 : b.x < q.right - q.width * .45 && b.right > q.x + q.width * .45)) continue; const go = dx ? gap(q.x, q.right, b.x, b.right) : gap(q.y, q.bottom, b.y, b.bottom), side = dx ? gap(q.y, q.bottom, b.y, b.bottom) : gap(q.x, q.right, b.x, b.right), d = go + side * (dx ? 5 : 2.2) + Math.abs(dx ? cy : cx) * .12 + (e.classList.contains('ib') ? 900 : 0); if (dx && side > 24) continue; if (d < bd) { bd = d; best = e; } }
+  if (dy && sc) { const s = box(sc), more = dy > 0 ? sc.scrollHeight - sc.clientHeight - sc.scrollTop > 2 : sc.scrollTop > 2, b = best && box(best), far = !b || !sc.contains(best) || (dy > 0 ? b.y > s.bottom + s.height * .6 : b.bottom < s.y - s.height * .6); if (more && far) { sc.scrollBy({ top: dy * Math.max(90, s.height * .45) }); return; } }
+  if (best) land(best);
+}
+export const ready = () => performance.now() - view.at >= 160;
+// What A does to the highlighted thing.
+export function press() { const a = document.activeElement, r = root(); if (!a || !r || !r.contains(a) || a.disabled || !ready()) return; if (a.tagName === 'SELECT') { a.selectedIndex = (a.selectedIndex + 1) % a.options.length; a.dispatchEvent(new Event('change', { bubbles: true })); sfx.key(); } else if (a.type === 'range') sfx.tap(); else a.click(); }
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Cover art: painted from the song itself, so the same song always gets the same sleeve.
 const PAL = [['#c02a2f', '#f1e6cf', '#1b2a30'], ['#14343c', '#e8a13c', '#f1e6cf'], ['#e8a13c', '#1c2227', '#c02a2f'], ['#f1e6cf', '#2f6f7a', '#d4553a'], ['#1c2227', '#7fcdb6', '#e8a13c'], ['#5a2436', '#f0b9a0', '#f1e6cf'], ['#2f4a3a', '#e9dcc0', '#e07a3a'], ['#d9cdb4', '#7a1f2a', '#1f3a4a']];
